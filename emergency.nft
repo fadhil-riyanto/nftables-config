@@ -1,0 +1,14 @@
+table ip srg1_nat {
+	chain srg1_postrouting {
+		type nat hook postrouting priority 0; policy accept;
+		iif "venp2s0_host" oif "wlan0" masquerade
+	}
+}
+table ip srg1_filter {
+	chain srg1_forward {
+		type filter hook forward priority -50; policy accept;
+		iif "venp2s0_host" oif "wlan0" accept
+		iif "wlan0" oif "venp2s0_host" accept
+		ct state established,related accept
+	}
+}

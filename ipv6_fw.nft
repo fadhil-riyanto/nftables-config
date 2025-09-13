@@ -1,0 +1,68 @@
+flush ruleset
+
+table ip filter {
+        set allowed_ipv6_subnet {
+                type inet_service
+        }
+
+        chain output {
+                type filter hook output priority 0; policy accept;
+
+                ip daddr 127.0.0.0/8 accept;
+                ip daddr 10.0.0.0/8 accept;
+                ip daddr 172.18.0.0/16 accept;
+                ip daddr 192.168.0.0/24 accept;
+                
+                ip daddr 103.172.116.132 accept;
+                drop
+        }
+}
+
+table ip6 filter {
+        # allowed port
+        set allowed_ipv6_system_public_port {
+                type inet_service
+                elements = { 80, 443, 53, 8080, 3000 }
+        }
+
+        chain input {
+                type filter hook input priority 0; policy drop;
+
+                iif lo accept;
+                ct state established,related accept
+                jump port_filtering;
+
+                ct state established,related accept;
+                icmpv6 type { nd-neighbor-solicit, nd-router-advert, nd-neighbor-advert, echo-request, echo-reply } accept;
+                
+
+        }
+
+        chain port_filtering {
+                tcp dport 1-10000 jump system_port;
+                udp dport 1-10000 jump system_port;
+
+                tcp dport 30000-40000 jump public_port;
+                udp dport 30000-40000 jump public_port;
+
+                # other opened ports
+                tcp dport 10001-30000 jump blackhole_port;
+                tcp dport 40001-65535 jump blackhole_port;
+
+        }
+
+        chain system_port {
+                tcp dport @allowed_ipv6_system_public_port accept;
+                drop;
+        }
+
+        chain blackhole_port {
+                drop;
+        }
+
+        chain public_port {
+                accept;
+        }
+
+
+}

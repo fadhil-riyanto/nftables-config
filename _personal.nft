@@ -1,0 +1,34 @@
+
+table ip srg1_nat {
+        chain srg1_postrouting {
+                type nat hook postrouting priority srcnat; policy accept;
+                iif "venp2s0_host" oif "wlan0" masquerade;
+        }
+}
+
+# table ip srg1_filter {
+#         chain srg1_input {
+#                 type filter hook input priority 0; policy accept;
+#                 jump icmp_input
+#         }
+
+#         chain srg1_output {
+#                 type filter hook output priority 0; policy accept;
+#                 jump icmp_output
+#                 return
+#         }
+
+#         chain icmp_input {
+#                 ip daddr 127.0.0.1 icmp type echo-request accept;
+                
+#                 icmp type echo-request drop;
+#                 icmp type echo-reply accept;
+#                 return
+#         }
+
+#         chain icmp_output {
+#                 icmp type echo-request accept;
+#                 return
+#         }
+# }
+

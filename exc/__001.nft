@@ -1,0 +1,8 @@
+flush ruleset
+
+table ip filter {
+	chain input {
+		type filter hook input priority 1; policy drop;
+	}
+}
+1
